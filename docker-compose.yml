@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  memory-sharing-protocol:
+    build: .
+    container_name: memory-sharing-protocol
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - MEMORY_DB_PATH=/app/data/memories.db
+      - JWT_SECRET=${JWT_SECRET:-change-this-in-production}
+      - JWT_EXPIRY=${JWT_EXPIRY:-24h}
+    volumes:
+      - memory-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+
+volumes:
+  memory-data:
+    driver: local
